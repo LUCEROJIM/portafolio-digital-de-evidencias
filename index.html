@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Evita que el sitio aparezca en resultados de Google -->
   <meta name="robots" content="noindex, nofollow">
   <title>Portafolio Digital de Evidencias | Lucero Jiménez Hernández</title>
 
@@ -16,6 +15,8 @@
       --texto: #1e293b;
       --texto-suave: #64748b;
       --borde: #e2e8f0;
+      --error: #dc2626;
+      --exito: #16a34a;
     }
 
     * {
@@ -31,7 +32,6 @@
       line-height: 1.6;
     }
 
-    /* Encabezado */
     header {
       background: linear-gradient(135deg, var(--primario), #0f172a);
       color: #ffffff;
@@ -61,7 +61,6 @@
       font-size: 1.05rem;
     }
 
-    /* Barra de navegación */
     nav {
       background: var(--tarjeta);
       border-bottom: 1px solid var(--borde);
@@ -70,12 +69,21 @@
       z-index: 10;
     }
 
+    .nav-contenedor {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
     nav ul {
       display: flex;
-      justify-content: center;
-      gap: 2rem;
+      gap: 1.8rem;
       list-style: none;
-      padding: 0.9rem 1rem;
     }
 
     nav a {
@@ -90,7 +98,23 @@
       color: var(--acento);
     }
 
-    /* Contenedor principal */
+    .btn-subir-nav {
+      background: var(--acento);
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+
+    .btn-subir-nav:hover {
+      opacity: 0.9;
+    }
+
     main {
       max-width: 1000px;
       margin: 2.5rem auto;
@@ -109,7 +133,6 @@
       border-bottom: 2px solid var(--borde);
     }
 
-    /* Tarjeta de presentación */
     .perfil {
       background: var(--tarjeta);
       border: 1px solid var(--borde);
@@ -133,7 +156,6 @@
       font-size: 0.9rem;
     }
 
-    /* Filtros de semestre */
     .filtros {
       display: flex;
       flex-wrap: wrap;
@@ -150,6 +172,7 @@
       font-weight: 600;
       color: var(--texto-suave);
       transition: all 0.2s;
+      font-family: inherit;
     }
 
     .btn-filtro.activo,
@@ -159,7 +182,6 @@
       border-color: var(--acento);
     }
 
-    /* Cuadrícula de evidencias */
     .grid-evidencias {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -237,17 +259,17 @@
       opacity: 0.88;
     }
 
-    .vacio {
+    .estado-lista {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 2rem;
+      padding: 2.2rem 1rem;
       color: var(--texto-suave);
       background: var(--tarjeta);
       border: 1px dashed var(--borde);
       border-radius: 12px;
     }
 
-    /* Ventana modal para vista previa de Google Drive */
+    /* Modales (Visor y Formulario de subida) */
     .modal-fondo {
       display: none;
       position: fixed;
@@ -273,6 +295,12 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-subida {
+      max-width: 520px;
+      height: auto;
+      max-height: 92vh;
     }
 
     .modal-barra {
@@ -310,10 +338,6 @@
       font-weight: 600;
     }
 
-    .modal-externo:hover {
-      background: rgba(255, 255, 255, 0.26);
-    }
-
     .modal-cerrar {
       background: transparent;
       border: none;
@@ -331,7 +355,121 @@
       background: #eef2f6;
     }
 
-    /* Pie de página */
+    /* Formulario de subida */
+    .form-cuerpo {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .campo label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primario);
+    }
+
+    .campo input,
+    .campo select,
+    .campo textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--texto);
+      background: #ffffff;
+    }
+
+    .campo textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .modo-carga {
+      display: flex;
+      gap: 0.6rem;
+      background: var(--fondo);
+      padding: 0.35rem;
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+    }
+
+    .modo-carga button {
+      flex: 1;
+      padding: 0.45rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--texto-suave);
+      cursor: pointer;
+    }
+
+    .modo-carga button.activo {
+      background: var(--tarjeta);
+      color: var(--primario);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .ayuda-campo {
+      font-size: 0.78rem;
+      color: var(--texto-suave);
+    }
+
+    .mensaje-form {
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .mensaje-form.error {
+      display: block;
+      background: #fef2f2;
+      color: var(--error);
+      border: 1px solid #fecaca;
+    }
+
+    .mensaje-form.exito {
+      display: block;
+      background: #f0fdf4;
+      color: var(--exito);
+      border: 1px solid #bbf7d0;
+    }
+
+    .btn-guardar {
+      background: var(--primario);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-guardar:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .oculto {
+      display: none;
+    }
+
     footer {
       text-align: center;
       padding: 2rem 1rem;
@@ -351,10 +489,13 @@
   </header>
 
   <nav>
-    <ul>
-      <li><a href="#inicio">Presentación</a></li>
-      <li><a href="#evidencias">Evidencias</a></li>
-    </ul>
+    <div class="nav-contenedor">
+      <ul>
+        <li><a href="#inicio">Presentación</a></li>
+        <li><a href="#evidencias">Evidencias</a></li>
+      </ul>
+      <button class="btn-subir-nav" onclick="abrirModalSubida()">+ Subir evidencia</button>
+    </div>
   </nav>
 
   <main>
@@ -374,29 +515,92 @@
 
     <section id="evidencias">
       <h2>Evidencias de Aprendizaje</h2>
-
-      <div class="filtros">
-        <button class="btn-filtro activo" onclick="filtrar('todos', this)">Todos</button>
-        <button class="btn-filtro" onclick="filtrar('semestre1', this)">1.º Semestre</button>
-        <button class="btn-filtro" onclick="filtrar('semestre2', this)">2.º Semestre</button>
+      <div id="barra-filtros" class="filtros"></div>
+      <div id="contenedor-evidencias" class="grid-evidencias">
+        <div class="estado-lista">Cargando evidencias...</div>
       </div>
-
-      <!-- Las tarjetas se generan automáticamente desde la lista de abajo -->
-      <div id="contenedor-evidencias" class="grid-evidencias"></div>
     </section>
   </main>
 
-  <!-- Visor integrado de archivos -->
-  <div id="modal-visor" class="modal-fondo" onclick="cerrarModal(event)">
+  <!-- Modal 1: Visor integrado de archivos -->
+  <div id="modal-visor" class="modal-fondo" onclick="cerrarModalVisor()">
     <div class="modal-contenido" onclick="event.stopPropagation()">
       <div class="modal-barra">
         <span id="modal-titulo" class="modal-titulo">Vista previa</span>
         <div class="modal-controles">
           <a id="modal-link-externo" href="#" target="_blank" rel="noopener" class="modal-externo">Abrir en Drive ↗</a>
-          <button class="modal-cerrar" onclick="cerrarModal()" aria-label="Cerrar">&times;</button>
+          <button class="modal-cerrar" onclick="cerrarModalVisor()" aria-label="Cerrar">&times;</button>
         </div>
       </div>
       <iframe id="visor-iframe" class="modal-visor" allow="autoplay"></iframe>
+    </div>
+  </div>
+
+  <!-- Modal 2: Formulario para subir evidencias con contraseña -->
+  <div id="modal-subida" class="modal-fondo" onclick="cerrarModalSubida()">
+    <div class="modal-contenido modal-subida" onclick="event.stopPropagation()">
+      <div class="modal-barra">
+        <span class="modal-titulo">Subir nueva evidencia</span>
+        <button class="modal-cerrar" onclick="cerrarModalSubida()" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="form-evidencia" class="form-cuerpo" onsubmit="enviarEvidencia(event)">
+        <div class="campo">
+          <label for="f-password">Contraseña de administrador</label>
+          <input type="password" id="f-password" required placeholder="Ingresa tu clave secreta">
+        </div>
+
+        <div class="campo">
+          <label for="f-semestre">Semestre</label>
+          <select id="f-semestre" required>
+            <option value="semestre1">1.º Semestre</option>
+            <option value="semestre2">2.º Semestre</option>
+            <option value="semestre3">3.º Semestre</option>
+            <option value="semestre4">4.º Semestre</option>
+            <option value="semestre5">5.º Semestre</option>
+            <option value="semestre6">6.º Semestre</option>
+            <option value="semestre7">7.º Semestre</option>
+            <option value="semestre8">8.º Semestre</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="f-materia">Materia</label>
+          <input type="text" id="f-materia" required placeholder="Ej. Metodología de la Investigación">
+        </div>
+
+        <div class="campo">
+          <label for="f-titulo">Título de la evidencia</label>
+          <input type="text" id="f-titulo" required placeholder="Ej. Actividad 1: Investigación documental">
+        </div>
+
+        <div class="campo">
+          <label for="f-descripcion">Descripción o reflexión breve</label>
+          <textarea id="f-descripcion" required placeholder="Objetivo de la tarea y aprendizajes obtenidos..."></textarea>
+        </div>
+
+        <div class="campo">
+          <label>Archivo de evidencia</label>
+          <div class="modo-carga">
+            <button type="button" id="tab-archivo" class="activo" onclick="cambiarModoCarga('archivo')">Subir archivo</button>
+            <button type="button" id="tab-enlace" onclick="cambiarModoCarga('enlace')">Pegar link de Drive</button>
+          </div>
+        </div>
+
+        <div id="bloque-archivo" class="campo">
+          <input type="file" id="f-archivo">
+          <span class="ayuda-campo">PDF, Word, PowerPoint o imágenes (máx. 25 MB).</span>
+        </div>
+
+        <div id="bloque-enlace" class="campo oculto">
+          <input type="url" id="f-enlace" placeholder="https://drive.google.com/file/d/...">
+          <span class="ayuda-campo">Úsalo para videos o archivos mayores a 25 MB ya subidos a Drive.</span>
+        </div>
+
+        <div id="mensaje-form" class="mensaje-form"></div>
+
+        <button type="submit" id="btn-guardar" class="btn-guardar">Guardar evidencia</button>
+      </form>
     </div>
   </div>
 
@@ -406,47 +610,20 @@
 
   <script>
     // =========================================================================
-    // AQUÍ AGREGAS TUS TAREAS (solo copia un bloque entre { } y pega tu link)
+    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (termina en /exec)
     // =========================================================================
-    const evidencias = [
-      {
-        semestre: "semestre1",
-        etiquetaSemestre: "1.º Semestre",
-        materia: "LETRAS MATZA",
-        titulo: "Actividad 1: Investigación documental",
-        descripcion: "Resumen breve del objetivo de la tarea y los aprendizajes obtenidos durante su elaboración.",
-        // Pega aquí el enlace normal de compartir de Google Drive:
-        enlaceDrive: "https://drive.google.com/file/d/1_jWLDgt4an-AcD6rDJu3rmBDhhAwjevl/view?usp=sharing"
-      },
-      {
-        semestre: "semestre1",
-        etiquetaSemestre: "1.º Semestre",
-        materia: "Materia Ejemplo 2",
-        titulo: "Actividad 2: Mapa conceptual",
-        descripcion: "Síntesis visual de los conceptos principales de la primera unidad.",
-        enlaceDrive: ""
-      },
-      {
-        semestre: "semestre1",
-        etiquetaSemestre: "1.º Semestre",
-        materia: "Proyecto Integrador",
-        titulo: "Producto final del parcial",
-        descripcion: "Documento integrador con reflexiones y conclusiones del primer periodo.",
-        enlaceDrive: ""
-      }
-    ];
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-7MimFDt55GHEyj491sfH7vzg-GwmKs3S4IAem18NTLt0DmJjKPo8jruIn2x7mp07/exec";
 
-    // Convierte automáticamente un link normal de Drive/Docs/Slides en enlace de vista previa y descarga
+    let evidenciasCargadas = [];
+    let filtroActual = "todos";
+    let modoCarga = "archivo";
+
     function procesarEnlaceDrive(url) {
-      if (!url || url.trim() === "" || url.includes("PEGA_AQUI_TU_ID")) return null;
-
+      if (!url || url.trim() === "") return null;
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (!match) {
-        return { preview: url, download: url, original: url };
-      }
+      if (!match) return { preview: url, download: url, original: url };
 
       const id = match[1];
-
       if (url.includes("docs.google.com/document")) {
         return {
           preview: `https://docs.google.com/document/d/${id}/preview`,
@@ -468,7 +645,6 @@
           original: url
         };
       }
-
       return {
         preview: `https://drive.google.com/file/d/${id}/preview`,
         download: `https://drive.google.com/uc?export=download&id=${id}`,
@@ -476,50 +652,114 @@
       };
     }
 
-    function renderizarEvidencias(filtro = "todos") {
+    async function cargarEvidencias() {
       const contenedor = document.getElementById("contenedor-evidencias");
-      contenedor.innerHTML = "";
 
-      const lista = evidencias.filter(item => filtro === "todos" || item.semestre === filtro);
-
-      if (lista.length === 0) {
-        contenedor.innerHTML = `<div class="vacio">Aún no hay evidencias registradas en este semestre.</div>`;
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
+        contenedor.innerHTML = `<div class="estado-lista">Falta pegar la URL de Google Apps Script en el código (<code>SCRIPT_URL</code>).</div>`;
         return;
       }
 
-      lista.forEach((item, indice) => {
+      contenedor.innerHTML = `<div class="estado-lista">Cargando evidencias...</div>`;
+
+      try {
+        const respuesta = await fetch(SCRIPT_URL);
+        const datos = await respuesta.json();
+
+        if (!datos.ok) throw new Error(datos.error || "No se pudieron cargar las evidencias.");
+
+        evidenciasCargadas = datos.evidencias || [];
+        renderizarFiltros();
+        renderizarEvidencias();
+      } catch (err) {
+        contenedor.innerHTML = `<div class="estado-lista">No se pudieron cargar las evidencias. Verifica la URL de Apps Script y los permisos de acceso.</div>`;
+      }
+    }
+
+    function renderizarFiltros() {
+      const barra = document.getElementById("barra-filtros");
+      barra.innerHTML = "";
+
+      const semestresUnicos = new Map();
+      evidenciasCargadas.forEach(item => {
+        if (!semestresUnicos.has(item.semestre)) {
+          semestresUnicos.set(item.semestre, item.etiquetaSemestre);
+        }
+      });
+
+      const botones = [{ clave: "todos", etiqueta: "Todos" }];
+      Array.from(semestresUnicos.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .forEach(([clave, etiqueta]) => botones.push({ clave, etiqueta }));
+
+      botones.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = "btn-filtro" + (filtroActual === b.clave ? " activo" : "");
+        btn.textContent = b.etiqueta;
+        btn.addEventListener("click", () => {
+          filtroActual = b.clave;
+          renderizarFiltros();
+          renderizarEvidencias();
+        });
+        barra.appendChild(btn);
+      });
+    }
+
+    function renderizarEvidencias() {
+      const contenedor = document.getElementById("contenedor-evidencias");
+      contenedor.innerHTML = "";
+
+      const lista = evidenciasCargadas.filter(item =>
+        filtroActual === "todos" || item.semestre === filtroActual
+      );
+
+      if (lista.length === 0) {
+        contenedor.innerHTML = `<div class="estado-lista">Aún no hay evidencias registradas. Usa el botón <strong>+ Subir evidencia</strong> para agregar tu primer trabajo.</div>`;
+        return;
+      }
+
+      lista.forEach(item => {
         const datosDrive = procesarEnlaceDrive(item.enlaceDrive);
         const tarjeta = document.createElement("article");
         tarjeta.className = "tarjeta";
 
-        const botonVer = datosDrive
-          ? `<button class="btn btn-ver" onclick="abrirVisor('${item.titulo.replace(/'/g, "\\'")}', '${datosDrive.preview}', '${datosDrive.original}')">Ver archivo</button>`
-          : `<button class="btn btn-ver" onclick="alert('Falta agregar el enlace de Google Drive en el código para esta tarea.')">Ver archivo</button>`;
+        const cuerpo = document.createElement("div");
 
-        const botonDescargar = datosDrive
-          ? `<a href="${datosDrive.download}" target="_blank" rel="noopener" class="btn btn-descargar">Descargar</a>`
-          : `<button class="btn btn-descargar" onclick="alert('Falta agregar el enlace de Google Drive en el código para esta tarea.')">Descargar</button>`;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${item.etiquetaSemestre} · ${item.materia}`;
 
-        tarjeta.innerHTML = `
-          <div>
-            <div class="meta">${item.etiquetaSemestre} · ${item.materia}</div>
-            <h3>${item.titulo}</h3>
-            <p>${item.descripcion}</p>
-          </div>
-          <div class="acciones">
-            ${botonVer}
-            ${botonDescargar}
-          </div>
-        `;
+        const titulo = document.createElement("h3");
+        titulo.textContent = item.titulo;
 
+        const desc = document.createElement("p");
+        desc.textContent = item.descripcion;
+
+        cuerpo.append(meta, titulo, desc);
+
+        const acciones = document.createElement("div");
+        acciones.className = "acciones";
+
+        const btnVer = document.createElement("button");
+        btnVer.className = "btn btn-ver";
+        btnVer.textContent = "Ver archivo";
+        btnVer.addEventListener("click", () => {
+          if (datosDrive) {
+            abrirVisor(item.titulo, datosDrive.preview, datosDrive.original);
+          }
+        });
+
+        const btnDesc = document.createElement("a");
+        btnDesc.className = "btn btn-descargar";
+        btnDesc.textContent = "Descargar";
+        btnDesc.href = datosDrive ? datosDrive.download : "#";
+        btnDesc.target = "_blank";
+        btnDesc.rel = "noopener";
+
+        acciones.append(btnVer, btnDesc);
+        tarjeta.append(cuerpo, acciones);
         contenedor.appendChild(tarjeta);
       });
-    }
-
-    function filtrar(semestre, boton) {
-      document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("activo"));
-      boton.classList.add("activo");
-      renderizarEvidencias(semestre);
     }
 
     function abrirVisor(titulo, urlPreview, urlOriginal) {
@@ -530,19 +770,154 @@
       document.body.style.overflow = "hidden";
     }
 
-    function cerrarModal() {
+    function cerrarModalVisor() {
       document.getElementById("modal-visor").classList.remove("abierto");
       document.getElementById("visor-iframe").src = "";
       document.body.style.overflow = "";
     }
 
-    // Cerrar el visor con la tecla Esc
+    function abrirModalSubida() {
+      ocultarMensaje();
+      document.getElementById("modal-subida").classList.add("abierto");
+      document.body.style.overflow = "hidden";
+    }
+
+    function cerrarModalSubida() {
+      document.getElementById("modal-subida").classList.remove("abierto");
+      document.body.style.overflow = "";
+    }
+
+    function cambiarModoCarga(modo) {
+      modoCarga = modo;
+      document.getElementById("tab-archivo").classList.toggle("activo", modo === "archivo");
+      document.getElementById("tab-enlace").classList.toggle("activo", modo === "enlace");
+      document.getElementById("bloque-archivo").classList.toggle("oculto", modo !== "archivo");
+      document.getElementById("bloque-enlace").classList.toggle("oculto", modo !== "enlace");
+    }
+
+    function mostrarMensaje(texto, tipo) {
+      const box = document.getElementById("mensaje-form");
+      box.textContent = texto;
+      box.className = "mensaje-form " + tipo;
+    }
+
+    function ocultarMensaje() {
+      const box = document.getElementById("mensaje-form");
+      box.className = "mensaje-form";
+      box.textContent = "";
+    }
+
+    function leerArchivoBase64(archivo) {
+      return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => {
+          const resultado = lector.result;
+          const base64 = resultado.split(",")[1];
+          resolve(base64);
+        };
+        lector.onerror = () => reject(new Error("No se pudo leer el archivo."));
+        lector.readAsDataURL(archivo);
+      });
+    }
+
+    async function enviarEvidencia(evento) {
+      evento.preventDefault();
+      ocultarMensaje();
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
+        mostrarMensaje("Primero configura SCRIPT_URL en el archivo index.html.", "error");
+        return;
+      }
+
+      const btnGuardar = document.getElementById("btn-guardar");
+      const selectSemestre = document.getElementById("f-semestre");
+      const payload = {
+        password: document.getElementById("f-password").value,
+        semestre: selectSemestre.value,
+        etiquetaSemestre: selectSemestre.options[selectSemestre.selectedIndex].text,
+        materia: document.getElementById("f-materia").value.trim(),
+        titulo: document.getElementById("f-titulo").value.trim(),
+        descripcion: document.getElementById("f-descripcion").value.trim()
+      };
+
+      if (modoCarga === "archivo") {
+        const inputArchivo = document.getElementById("f-archivo");
+        const archivo = inputArchivo.files[0];
+
+        if (!archivo) {
+          mostrarMensaje("Selecciona un archivo antes de guardar.", "error");
+          return;
+        }
+        if (archivo.size > 25 * 1024 * 1024) {
+          mostrarMensaje("El archivo supera 25 MB. Súbelo directo a Drive y usa la pestaña 'Pegar link de Drive'.", "error");
+          return;
+        }
+
+        btnGuardar.disabled = true;
+        btnGuardar.textContent = "Preparando archivo...";
+
+        try {
+          payload.archivoBase64 = await leerArchivoBase64(archivo);
+          payload.nombreArchivo = archivo.name;
+          payload.mimeType = archivo.type || "application/octet-stream";
+        } catch (err) {
+          mostrarMensaje(err.message, "error");
+          btnGuardar.disabled = false;
+          btnGuardar.textContent = "Guardar evidencia";
+          return;
+        }
+      } else {
+        const enlace = document.getElementById("f-enlace").value.trim();
+        if (!enlace) {
+          mostrarMensaje("Pega el enlace compartido de Google Drive.", "error");
+          return;
+        }
+        payload.enlaceManual = enlace;
+        btnGuardar.disabled = true;
+      }
+
+      btnGuardar.textContent = "Subiendo a Google Drive...";
+
+      try {
+        const respuesta = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!resultado.ok) {
+          mostrarMensaje(resultado.error || "No se pudo guardar la evidencia.", "error");
+          return;
+        }
+
+        mostrarMensaje("¡Evidencia subida y publicada!", "exito");
+        document.getElementById("form-evidencia").reset();
+        cambiarModoCarga("archivo");
+
+        await cargarEvidencias();
+
+        setTimeout(() => {
+          cerrarModalSubida();
+        }, 900);
+      } catch (err) {
+        mostrarMensaje("Error de conexión al subir el archivo. Intenta de nuevo.", "error");
+      } finally {
+        btnGuardar.disabled = false;
+        btnGuardar.textContent = "Guardar evidencia";
+      }
+    }
+
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") cerrarModal();
+      if (e.key === "Escape") {
+        cerrarModalVisor();
+        cerrarModalSubida();
+      }
     });
 
-    // Carga inicial
-    renderizarEvidencias("todos");
+    cargarEvidencias();
   </script>
 
 </body>

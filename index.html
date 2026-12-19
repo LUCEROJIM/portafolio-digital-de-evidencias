@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Evita que el sitio aparezca en resultados de Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portafolio Digital de Evidencias | Lucero Jiménez Hernández</title>
+
+  <style>
+    :root {
+      --primario: #1e3a5f;
+      --acento: #2563eb;
+      --fondo: #f8fafc;
+      --tarjeta: #ffffff;
+      --texto: #1e293b;
+      --texto-suave: #64748b;
+      --borde: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+
+    /* Encabezado */
+    header {
+      background: linear-gradient(135deg, var(--primario), #0f172a);
+      color: #ffffff;
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+    }
+
+    header .etiqueta {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    /* Barra de navegación */
+    nav {
+      background: var(--tarjeta);
+      border-bottom: 1px solid var(--borde);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav ul {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      list-style: none;
+      padding: 0.9rem 1rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--texto);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--acento);
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1000px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--primario);
+      margin-bottom: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--borde);
+    }
+
+    /* Tarjeta de presentación */
+    .perfil {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .datos-academicos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .dato {
+      background: var(--fondo);
+      border: 1px solid var(--borde);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Filtros de semestre */
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-filtro {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--texto-suave);
+      transition: all 0.2s;
+    }
+
+    .btn-filtro.activo,
+    .btn-filtro:hover {
+      background: var(--acento);
+      color: #ffffff;
+      border-color: var(--acento);
+    }
+
+    /* Cuadrícula de evidencias */
+    .grid-evidencias {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tarjeta {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .tarjeta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .tarjeta .meta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--acento);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .tarjeta h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--primario);
+    }
+
+    .tarjeta p {
+      font-size: 0.92rem;
+      color: var(--texto-suave);
+      margin-bottom: 1.2rem;
+    }
+
+    .acciones {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+
+    .btn-ver {
+      background: var(--primario);
+      color: #ffffff;
+    }
+
+    .btn-descargar {
+      background: var(--fondo);
+      color: var(--primario);
+      border: 1px solid var(--borde);
+    }
+
+    .btn:hover {
+      opacity: 0.88;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    /* Pie de página */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--texto-suave);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--borde);
+      background: var(--tarjeta);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="etiqueta">Licenciatura · Portafolio Académico</span>
+    <h1>Lucero Jiménez Hernández</h1>
+    <p>Portafolio digital de evidencias, proyectos y actividades desarrolladas a lo largo de la formación universitaria.</p>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="#inicio">Presentación</a></li>
+      <li><a href="#evidencias">Evidencias</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="inicio">
+      <h2>Presentación</h2>
+      <div class="perfil">
+        <p>
+          Bienvenido a mi portafolio digital de evidencias. En este espacio recopilo las tareas, investigaciones y productos integradores realizados desde el primer semestre, organizados de forma cronológica para documentar mi progreso académico.
+        </p>
+        <div class="datos-academicos">
+          <span class="dato"><strong>Carrera:</strong> Nombre de tu licenciatura</span>
+          <span class="dato"><strong>Semestre actual:</strong> 1.º Semestre</span>
+          <span class="dato"><strong>Institución:</strong> Nombre de tu universidad</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidencias">
+      <h2>Evidencias de Aprendizaje</h2>
+
+      <!-- Botones para filtrar por semestre conforme avances en la carrera -->
+      <div class="filtros">
+        <button class="btn-filtro activo" onclick="filtrar('todos', this)">Todos</button>
+        <button class="btn-filtro" onclick="filtrar('semestre1', this)">1.º Semestre</button>
+        <button class="btn-filtro" onclick="filtrar('semestre2', this)">2.º Semestre</button>
+      </div>
+
+      <div class="grid-evidencias">
+        <!-- Ejemplo de tarjeta 1 -->
+        <article class="tarjeta" data-semestre="semestre1">
+          <div>
+            <div class="meta">1.º Semestre · Materia Ejemplo 1</div>
+            <h3>Actividad 1: Investigación documental</h3>
+            <p>Resumen breve del objetivo de la tarea y los aprendizajes obtenidos durante su elaboración.</p>
+          </div>
+          <div class="acciones">
+            <!-- Reemplaza "#" por la ruta de tu archivo (ej. evidencias/actividad1.pdf) o enlace de Drive -->
+            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
+            <a href="#" download class="btn btn-descargar">Descargar</a>
+          </div>
+        </article>
+
+        <!-- Ejemplo de tarjeta 2 -->
+        <article class="tarjeta" data-semestre="semestre1">
+          <div>
+            <div class="meta">1.º Semestre · Materia Ejemplo 2</div>
+            <h3>Actividad 2: Mapa conceptual</h3>
+            <p>Síntesis visual de los conceptos principales de la primera unidad.</p>
+          </div>
+          <div class="acciones">
+            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
+            <a href="#" download class="btn btn-descargar">Descargar</a>
+          </div>
+        </article>
+
+        <!-- Ejemplo de tarjeta 3 -->
+        <article class="tarjeta" data-semestre="semestre1">
+          <div>
+            <div class="meta">1.º Semestre · Proyecto Integrador</div>
+            <h3>Producto final del parcial</h3>
+            <p>Documento integrador con reflexiones y conclusiones del primer periodo.</p>
+          </div>
+          <div class="acciones">
+            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
+            <a href="#" download class="btn btn-descargar">Descargar</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Portafolio Digital de Evidencias · Lucero Jiménez Hernández</p>
+  </footer>
+
+  <script>
+    function filtrar(semestre, boton) {
+      document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('activo'));
+      boton.classList.add('activo');
+
+      document.querySelectorAll('.tarjeta').forEach(tarjeta => {
+        if (semestre === 'todos' || tarjeta.dataset.semestre === semestre) {
+          tarjeta.classList.remove('oculto');
+        } else {
+          tarjeta.classList.add('oculto');
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -205,12 +205,38 @@
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
     }
 
+    .tarjeta-cabecera {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
     .tarjeta .meta {
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--acento);
       text-transform: uppercase;
-      margin-bottom: 0.4rem;
+    }
+
+    .btn-eliminar-icono {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 0.2rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-eliminar-icono:hover {
+      color: var(--error);
+      background: #fef2f2;
     }
 
     .tarjeta h3 {
@@ -269,7 +295,7 @@
       border-radius: 12px;
     }
 
-    /* Modales (Visor y Formulario de subida) */
+    /* Modales */
     .modal-fondo {
       display: none;
       position: fixed;
@@ -301,6 +327,11 @@
       max-width: 520px;
       height: auto;
       max-height: 92vh;
+    }
+
+    .modal-eliminar {
+      max-width: 440px;
+      height: auto;
     }
 
     .modal-barra {
@@ -355,7 +386,7 @@
       background: #eef2f6;
     }
 
-    /* Formulario de subida */
+    /* Formularios */
     .form-cuerpo {
       padding: 1.25rem;
       overflow-y: auto;
@@ -392,6 +423,29 @@
     .campo textarea {
       resize: vertical;
       min-height: 75px;
+    }
+
+    .checkbox-linea {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--texto);
+      cursor: pointer;
+    }
+
+    .checkbox-linea input {
+      width: auto;
+      accent-color: var(--error);
+    }
+
+    .resumen-borrar {
+      background: var(--fondo);
+      border: 1px solid var(--borde);
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--texto);
     }
 
     .modo-carga {
@@ -461,7 +515,34 @@
       font-family: inherit;
     }
 
-    .btn-guardar:disabled {
+    .btn-peligro {
+      background: var(--error);
+      color: #ffffff;
+      border: none;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+    }
+
+    .btn-cancelar {
+      background: var(--fondo);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+    }
+
+    .btn-guardar:disabled,
+    .btn-peligro:disabled {
       opacity: 0.6;
       cursor: wait;
     }
@@ -536,7 +617,7 @@
     </div>
   </div>
 
-  <!-- Modal 2: Formulario para subir evidencias con contraseña -->
+  <!-- Modal 2: Formulario para subir evidencias -->
   <div id="modal-subida" class="modal-fondo" onclick="cerrarModalSubida()">
     <div class="modal-contenido modal-subida" onclick="event.stopPropagation()">
       <div class="modal-barra">
@@ -604,19 +685,53 @@
     </div>
   </div>
 
+  <!-- Modal 3: Confirmación con contraseña para eliminar evidencia -->
+  <div id="modal-eliminar" class="modal-fondo" onclick="cerrarModalEliminar()">
+    <div class="modal-contenido modal-eliminar" onclick="event.stopPropagation()">
+      <div class="modal-barra">
+        <span class="modal-titulo">Eliminar evidencia</span>
+        <button class="modal-cerrar" onclick="cerrarModalEliminar()" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="form-eliminar" class="form-cuerpo" onsubmit="confirmarEliminacion(event)">
+        <div class="resumen-borrar">
+          ¿Seguro que deseas eliminar <strong id="eliminar-nombre"></strong>?
+        </div>
+
+        <div class="campo">
+          <label for="e-password">Contraseña de administrador</label>
+          <input type="password" id="e-password" required placeholder="Ingresa tu clave secreta">
+        </div>
+
+        <label class="checkbox-linea">
+          <input type="checkbox" id="e-borrar-drive" checked>
+          <span>Enviar también el archivo a la papelera de Google Drive</span>
+        </label>
+
+        <div id="mensaje-eliminar" class="mensaje-form"></div>
+
+        <div class="acciones">
+          <button type="button" class="btn-cancelar" onclick="cerrarModalEliminar()">Cancelar</button>
+          <button type="submit" id="btn-confirmar-eliminar" class="btn-peligro">Sí, eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <p>Portafolio Digital de Evidencias · Lucero Jiménez Hernández</p>
   </footer>
 
   <script>
     // =========================================================================
-    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (termina en /exec)
+    // PEGA AQUÍ TU MISMA URL DE GOOGLE APPS SCRIPT (termina en /exec)
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-7MimFDt55GHEyj491sfH7vzg-GwmKs3S4IAem18NTLt0DmJjKPo8jruIn2x7mp07/exec";
 
     let evidenciasCargadas = [];
     let filtroActual = "todos";
     let modoCarga = "archivo";
+    let evidenciaAEliminar = null;
 
     function procesarEnlaceDrive(url) {
       if (!url || url.trim() === "") return null;
@@ -687,6 +802,11 @@
         }
       });
 
+      // Si se borró la última tarea de un semestre, regresa el filtro a "Todos"
+      if (filtroActual !== "todos" && !semestresUnicos.has(filtroActual)) {
+        filtroActual = "todos";
+      }
+
       const botones = [{ clave: "todos", etiqueta: "Todos" }];
       Array.from(semestresUnicos.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
@@ -725,9 +845,29 @@
 
         const cuerpo = document.createElement("div");
 
+        const cabecera = document.createElement("div");
+        cabecera.className = "tarjeta-cabecera";
+
         const meta = document.createElement("div");
         meta.className = "meta";
         meta.textContent = `${item.etiquetaSemestre} · ${item.materia}`;
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.className = "btn-eliminar-icono";
+        btnEliminar.title = "Eliminar evidencia";
+        btnEliminar.setAttribute("aria-label", "Eliminar evidencia");
+        btnEliminar.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `;
+        btnEliminar.addEventListener("click", () => abrirModalEliminar(item));
+
+        cabecera.append(meta, btnEliminar);
 
         const titulo = document.createElement("h3");
         titulo.textContent = item.titulo;
@@ -735,7 +875,7 @@
         const desc = document.createElement("p");
         desc.textContent = item.descripcion;
 
-        cuerpo.append(meta, titulo, desc);
+        cuerpo.append(cabecera, titulo, desc);
 
         const acciones = document.createElement("div");
         acciones.className = "acciones";
@@ -777,13 +917,30 @@
     }
 
     function abrirModalSubida() {
-      ocultarMensaje();
+      ocultarMensaje("mensaje-form");
       document.getElementById("modal-subida").classList.add("abierto");
       document.body.style.overflow = "hidden";
     }
 
     function cerrarModalSubida() {
       document.getElementById("modal-subida").classList.remove("abierto");
+      document.body.style.overflow = "";
+    }
+
+    function abrirModalEliminar(item) {
+      evidenciaAEliminar = item;
+      document.getElementById("eliminar-nombre").textContent = item.titulo;
+      document.getElementById("form-eliminar").reset();
+      document.getElementById("e-borrar-drive").checked = true;
+      ocultarMensaje("mensaje-eliminar");
+      document.getElementById("modal-eliminar").classList.add("abierto");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => document.getElementById("e-password").focus(), 50);
+    }
+
+    function cerrarModalEliminar() {
+      evidenciaAEliminar = null;
+      document.getElementById("modal-eliminar").classList.remove("abierto");
       document.body.style.overflow = "";
     }
 
@@ -795,14 +952,14 @@
       document.getElementById("bloque-enlace").classList.toggle("oculto", modo !== "enlace");
     }
 
-    function mostrarMensaje(texto, tipo) {
-      const box = document.getElementById("mensaje-form");
+    function mostrarMensaje(idBox, texto, tipo) {
+      const box = document.getElementById(idBox);
       box.textContent = texto;
       box.className = "mensaje-form " + tipo;
     }
 
-    function ocultarMensaje() {
-      const box = document.getElementById("mensaje-form");
+    function ocultarMensaje(idBox) {
+      const box = document.getElementById(idBox);
       box.className = "mensaje-form";
       box.textContent = "";
     }
@@ -810,11 +967,7 @@
     function leerArchivoBase64(archivo) {
       return new Promise((resolve, reject) => {
         const lector = new FileReader();
-        lector.onload = () => {
-          const resultado = lector.result;
-          const base64 = resultado.split(",")[1];
-          resolve(base64);
-        };
+        lector.onload = () => resolve(lector.result.split(",")[1]);
         lector.onerror = () => reject(new Error("No se pudo leer el archivo."));
         lector.readAsDataURL(archivo);
       });
@@ -822,16 +975,17 @@
 
     async function enviarEvidencia(evento) {
       evento.preventDefault();
-      ocultarMensaje();
+      ocultarMensaje("mensaje-form");
 
       if (!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) {
-        mostrarMensaje("Primero configura SCRIPT_URL en el archivo index.html.", "error");
+        mostrarMensaje("mensaje-form", "Primero configura SCRIPT_URL en el archivo index.html.", "error");
         return;
       }
 
       const btnGuardar = document.getElementById("btn-guardar");
       const selectSemestre = document.getElementById("f-semestre");
       const payload = {
+        accion: "subir",
         password: document.getElementById("f-password").value,
         semestre: selectSemestre.value,
         etiquetaSemestre: selectSemestre.options[selectSemestre.selectedIndex].text,
@@ -841,15 +995,13 @@
       };
 
       if (modoCarga === "archivo") {
-        const inputArchivo = document.getElementById("f-archivo");
-        const archivo = inputArchivo.files[0];
-
+        const archivo = document.getElementById("f-archivo").files[0];
         if (!archivo) {
-          mostrarMensaje("Selecciona un archivo antes de guardar.", "error");
+          mostrarMensaje("mensaje-form", "Selecciona un archivo antes de guardar.", "error");
           return;
         }
         if (archivo.size > 25 * 1024 * 1024) {
-          mostrarMensaje("El archivo supera 25 MB. Súbelo directo a Drive y usa la pestaña 'Pegar link de Drive'.", "error");
+          mostrarMensaje("mensaje-form", "El archivo supera 25 MB. Súbelo directo a Drive y usa 'Pegar link de Drive'.", "error");
           return;
         }
 
@@ -861,7 +1013,7 @@
           payload.nombreArchivo = archivo.name;
           payload.mimeType = archivo.type || "application/octet-stream";
         } catch (err) {
-          mostrarMensaje(err.message, "error");
+          mostrarMensaje("mensaje-form", err.message, "error");
           btnGuardar.disabled = false;
           btnGuardar.textContent = "Guardar evidencia";
           return;
@@ -869,7 +1021,7 @@
       } else {
         const enlace = document.getElementById("f-enlace").value.trim();
         if (!enlace) {
-          mostrarMensaje("Pega el enlace compartido de Google Drive.", "error");
+          mostrarMensaje("mensaje-form", "Pega el enlace compartido de Google Drive.", "error");
           return;
         }
         payload.enlaceManual = enlace;
@@ -889,24 +1041,64 @@
         const resultado = await respuesta.json();
 
         if (!resultado.ok) {
-          mostrarMensaje(resultado.error || "No se pudo guardar la evidencia.", "error");
+          mostrarMensaje("mensaje-form", resultado.error || "No se pudo guardar la evidencia.", "error");
           return;
         }
 
-        mostrarMensaje("¡Evidencia subida y publicada!", "exito");
+        mostrarMensaje("mensaje-form", "¡Evidencia subida y publicada!", "exito");
         document.getElementById("form-evidencia").reset();
         cambiarModoCarga("archivo");
 
         await cargarEvidencias();
-
-        setTimeout(() => {
-          cerrarModalSubida();
-        }, 900);
+        setTimeout(() => cerrarModalSubida(), 900);
       } catch (err) {
-        mostrarMensaje("Error de conexión al subir el archivo. Intenta de nuevo.", "error");
+        mostrarMensaje("mensaje-form", "Error de conexión al subir el archivo. Intenta de nuevo.", "error");
       } finally {
         btnGuardar.disabled = false;
         btnGuardar.textContent = "Guardar evidencia";
+      }
+    }
+
+    async function confirmarEliminacion(evento) {
+      evento.preventDefault();
+      ocultarMensaje("mensaje-eliminar");
+
+      if (!evidenciaAEliminar) return;
+
+      const btn = document.getElementById("btn-confirmar-eliminar");
+      btn.disabled = true;
+      btn.textContent = "Eliminando...";
+
+      try {
+        const respuesta = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            accion: "eliminar",
+            password: document.getElementById("e-password").value,
+            fecha: evidenciaAEliminar.fecha,
+            titulo: evidenciaAEliminar.titulo,
+            enlaceDrive: evidenciaAEliminar.enlaceDrive,
+            borrarEnDrive: document.getElementById("e-borrar-drive").checked
+          })
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!resultado.ok) {
+          mostrarMensaje("mensaje-eliminar", resultado.error || "No se pudo eliminar.", "error");
+          return;
+        }
+
+        mostrarMensaje("mensaje-eliminar", "Evidencia eliminada.", "exito");
+        await cargarEvidencias();
+        setTimeout(() => cerrarModalEliminar(), 700);
+      } catch (err) {
+        mostrarMensaje("mensaje-eliminar", "Error de conexión al intentar eliminar.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sí, eliminar";
       }
     }
 
@@ -914,6 +1106,7 @@
       if (e.key === "Escape") {
         cerrarModalVisor();
         cerrarModalSubida();
+        cerrarModalEliminar();
       }
     });
 

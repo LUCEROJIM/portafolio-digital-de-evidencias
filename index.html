@@ -739,32 +739,24 @@
       if (!match) return { preview: url, download: url, original: url };
 
       const id = match[1];
-      if (url.includes("docs.google.com/document")) {
-        return {
-          preview: `https://docs.google.com/document/d/${id}/preview`,
-          download: `https://docs.google.com/document/d/${id}/export?format=pdf`,
-          original: url
-        };
+      const esArchivoSubido = url.includes("drive.google.com") || url.includes("usp=drivesdk");
+
+      // Visor universal de Google Drive (evita el fallo de Sheets/Docs con archivos de Office)
+      const preview = `https://drive.google.com/file/d/${id}/preview`;
+
+      // Descarga el archivo original (.xlsx, .docx, .pdf) o exporta a PDF si es un Doc/Sheet nativo
+      let download = `https://drive.google.com/uc?export=download&id=${id}`;
+      if (!esArchivoSubido) {
+        if (url.includes("docs.google.com/document")) {
+          download = `https://docs.google.com/document/d/${id}/export?format=pdf`;
+        } else if (url.includes("docs.google.com/presentation")) {
+          download = `https://docs.google.com/presentation/d/${id}/export/pdf`;
+        } else if (url.includes("docs.google.com/spreadsheets")) {
+          download = `https://docs.google.com/spreadsheets/d/${id}/export?format=pdf`;
+        }
       }
-      if (url.includes("docs.google.com/presentation")) {
-        return {
-          preview: `https://docs.google.com/presentation/d/${id}/preview`,
-          download: `https://docs.google.com/presentation/d/${id}/export/pdf`,
-          original: url
-        };
-      }
-      if (url.includes("docs.google.com/spreadsheets")) {
-        return {
-          preview: `https://docs.google.com/spreadsheets/d/${id}/preview`,
-          download: `https://docs.google.com/spreadsheets/d/${id}/export?format=pdf`,
-          original: url
-        };
-      }
-      return {
-        preview: `https://drive.google.com/file/d/${id}/preview`,
-        download: `https://drive.google.com/uc?export=download&id=${id}`,
-        original: url
-      };
+
+      return { preview, download, original: url };
     }
 
     async function cargarEvidencias() {

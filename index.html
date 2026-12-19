@@ -216,12 +216,15 @@
       border-radius: 8px;
       font-size: 0.88rem;
       font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
       transition: opacity 0.2s;
     }
 
     .btn-ver {
       background: var(--primario);
       color: #ffffff;
+      border: none;
     }
 
     .btn-descargar {
@@ -234,8 +237,98 @@
       opacity: 0.88;
     }
 
-    .oculto {
+    .vacio {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2rem;
+      color: var(--texto-suave);
+      background: var(--tarjeta);
+      border: 1px dashed var(--borde);
+      border-radius: 12px;
+    }
+
+    /* Ventana modal para vista previa de Google Drive */
+    .modal-fondo {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-fondo.abierto {
+      display: flex;
+    }
+
+    .modal-contenido {
+      background: var(--tarjeta);
+      width: 100%;
+      max-width: 960px;
+      height: 88vh;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.2rem;
+      background: var(--primario);
+      color: #ffffff;
+    }
+
+    .modal-titulo {
+      font-size: 0.98rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-controles {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .modal-externo {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .modal-externo:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .modal-cerrar {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+    }
+
+    .modal-visor {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #eef2f6;
     }
 
     /* Pie de página */
@@ -282,74 +375,174 @@
     <section id="evidencias">
       <h2>Evidencias de Aprendizaje</h2>
 
-      <!-- Botones para filtrar por semestre conforme avances en la carrera -->
       <div class="filtros">
         <button class="btn-filtro activo" onclick="filtrar('todos', this)">Todos</button>
         <button class="btn-filtro" onclick="filtrar('semestre1', this)">1.º Semestre</button>
         <button class="btn-filtro" onclick="filtrar('semestre2', this)">2.º Semestre</button>
       </div>
 
-      <div class="grid-evidencias">
-        <!-- Ejemplo de tarjeta 1 -->
-        <article class="tarjeta" data-semestre="semestre1">
-          <div>
-            <div class="meta">1.º Semestre · Materia Ejemplo 1</div>
-            <h3>Actividad 1: Investigación documental</h3>
-            <p>Resumen breve del objetivo de la tarea y los aprendizajes obtenidos durante su elaboración.</p>
-          </div>
-          <div class="acciones">
-            <!-- Reemplaza "#" por la ruta de tu archivo (ej. evidencias/actividad1.pdf) o enlace de Drive -->
-            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
-            <a href="#" download class="btn btn-descargar">Descargar</a>
-          </div>
-        </article>
-
-        <!-- Ejemplo de tarjeta 2 -->
-        <article class="tarjeta" data-semestre="semestre1">
-          <div>
-            <div class="meta">1.º Semestre · Materia Ejemplo 2</div>
-            <h3>Actividad 2: Mapa conceptual</h3>
-            <p>Síntesis visual de los conceptos principales de la primera unidad.</p>
-          </div>
-          <div class="acciones">
-            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
-            <a href="#" download class="btn btn-descargar">Descargar</a>
-          </div>
-        </article>
-
-        <!-- Ejemplo de tarjeta 3 -->
-        <article class="tarjeta" data-semestre="semestre1">
-          <div>
-            <div class="meta">1.º Semestre · Proyecto Integrador</div>
-            <h3>Producto final del parcial</h3>
-            <p>Documento integrador con reflexiones y conclusiones del primer periodo.</p>
-          </div>
-          <div class="acciones">
-            <a href="#" target="_blank" class="btn btn-ver">Ver archivo</a>
-            <a href="#" download class="btn btn-descargar">Descargar</a>
-          </div>
-        </article>
-      </div>
+      <!-- Las tarjetas se generan automáticamente desde la lista de abajo -->
+      <div id="contenedor-evidencias" class="grid-evidencias"></div>
     </section>
   </main>
+
+  <!-- Visor integrado de archivos -->
+  <div id="modal-visor" class="modal-fondo" onclick="cerrarModal(event)">
+    <div class="modal-contenido" onclick="event.stopPropagation()">
+      <div class="modal-barra">
+        <span id="modal-titulo" class="modal-titulo">Vista previa</span>
+        <div class="modal-controles">
+          <a id="modal-link-externo" href="#" target="_blank" rel="noopener" class="modal-externo">Abrir en Drive ↗</a>
+          <button class="modal-cerrar" onclick="cerrarModal()" aria-label="Cerrar">&times;</button>
+        </div>
+      </div>
+      <iframe id="visor-iframe" class="modal-visor" allow="autoplay"></iframe>
+    </div>
+  </div>
 
   <footer>
     <p>Portafolio Digital de Evidencias · Lucero Jiménez Hernández</p>
   </footer>
 
   <script>
-    function filtrar(semestre, boton) {
-      document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('activo'));
-      boton.classList.add('activo');
+    // =========================================================================
+    // AQUÍ AGREGAS TUS TAREAS (solo copia un bloque entre { } y pega tu link)
+    // =========================================================================
+    const evidencias = [
+      {
+        semestre: "semestre1",
+        etiquetaSemestre: "1.º Semestre",
+        materia: "LETRAS MATZA",
+        titulo: "Actividad 1: Investigación documental",
+        descripcion: "Resumen breve del objetivo de la tarea y los aprendizajes obtenidos durante su elaboración.",
+        // Pega aquí el enlace normal de compartir de Google Drive:
+        enlaceDrive: "https://drive.google.com/file/d/1_jWLDgt4an-AcD6rDJu3rmBDhhAwjevl/view?usp=sharing"
+      },
+      {
+        semestre: "semestre1",
+        etiquetaSemestre: "1.º Semestre",
+        materia: "Materia Ejemplo 2",
+        titulo: "Actividad 2: Mapa conceptual",
+        descripcion: "Síntesis visual de los conceptos principales de la primera unidad.",
+        enlaceDrive: ""
+      },
+      {
+        semestre: "semestre1",
+        etiquetaSemestre: "1.º Semestre",
+        materia: "Proyecto Integrador",
+        titulo: "Producto final del parcial",
+        descripcion: "Documento integrador con reflexiones y conclusiones del primer periodo.",
+        enlaceDrive: ""
+      }
+    ];
 
-      document.querySelectorAll('.tarjeta').forEach(tarjeta => {
-        if (semestre === 'todos' || tarjeta.dataset.semestre === semestre) {
-          tarjeta.classList.remove('oculto');
-        } else {
-          tarjeta.classList.add('oculto');
-        }
+    // Convierte automáticamente un link normal de Drive/Docs/Slides en enlace de vista previa y descarga
+    function procesarEnlaceDrive(url) {
+      if (!url || url.trim() === "" || url.includes("PEGA_AQUI_TU_ID")) return null;
+
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (!match) {
+        return { preview: url, download: url, original: url };
+      }
+
+      const id = match[1];
+
+      if (url.includes("docs.google.com/document")) {
+        return {
+          preview: `https://docs.google.com/document/d/${id}/preview`,
+          download: `https://docs.google.com/document/d/${id}/export?format=pdf`,
+          original: url
+        };
+      }
+      if (url.includes("docs.google.com/presentation")) {
+        return {
+          preview: `https://docs.google.com/presentation/d/${id}/preview`,
+          download: `https://docs.google.com/presentation/d/${id}/export/pdf`,
+          original: url
+        };
+      }
+      if (url.includes("docs.google.com/spreadsheets")) {
+        return {
+          preview: `https://docs.google.com/spreadsheets/d/${id}/preview`,
+          download: `https://docs.google.com/spreadsheets/d/${id}/export?format=pdf`,
+          original: url
+        };
+      }
+
+      return {
+        preview: `https://drive.google.com/file/d/${id}/preview`,
+        download: `https://drive.google.com/uc?export=download&id=${id}`,
+        original: url
+      };
+    }
+
+    function renderizarEvidencias(filtro = "todos") {
+      const contenedor = document.getElementById("contenedor-evidencias");
+      contenedor.innerHTML = "";
+
+      const lista = evidencias.filter(item => filtro === "todos" || item.semestre === filtro);
+
+      if (lista.length === 0) {
+        contenedor.innerHTML = `<div class="vacio">Aún no hay evidencias registradas en este semestre.</div>`;
+        return;
+      }
+
+      lista.forEach((item, indice) => {
+        const datosDrive = procesarEnlaceDrive(item.enlaceDrive);
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta";
+
+        const botonVer = datosDrive
+          ? `<button class="btn btn-ver" onclick="abrirVisor('${item.titulo.replace(/'/g, "\\'")}', '${datosDrive.preview}', '${datosDrive.original}')">Ver archivo</button>`
+          : `<button class="btn btn-ver" onclick="alert('Falta agregar el enlace de Google Drive en el código para esta tarea.')">Ver archivo</button>`;
+
+        const botonDescargar = datosDrive
+          ? `<a href="${datosDrive.download}" target="_blank" rel="noopener" class="btn btn-descargar">Descargar</a>`
+          : `<button class="btn btn-descargar" onclick="alert('Falta agregar el enlace de Google Drive en el código para esta tarea.')">Descargar</button>`;
+
+        tarjeta.innerHTML = `
+          <div>
+            <div class="meta">${item.etiquetaSemestre} · ${item.materia}</div>
+            <h3>${item.titulo}</h3>
+            <p>${item.descripcion}</p>
+          </div>
+          <div class="acciones">
+            ${botonVer}
+            ${botonDescargar}
+          </div>
+        `;
+
+        contenedor.appendChild(tarjeta);
       });
     }
+
+    function filtrar(semestre, boton) {
+      document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("activo"));
+      boton.classList.add("activo");
+      renderizarEvidencias(semestre);
+    }
+
+    function abrirVisor(titulo, urlPreview, urlOriginal) {
+      document.getElementById("modal-titulo").textContent = titulo;
+      document.getElementById("visor-iframe").src = urlPreview;
+      document.getElementById("modal-link-externo").href = urlOriginal;
+      document.getElementById("modal-visor").classList.add("abierto");
+      document.body.style.overflow = "hidden";
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-visor").classList.remove("abierto");
+      document.getElementById("visor-iframe").src = "";
+      document.body.style.overflow = "";
+    }
+
+    // Cerrar el visor con la tecla Esc
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") cerrarModal();
+    });
+
+    // Carga inicial
+    renderizarEvidencias("todos");
   </script>
 
 </body>

@@ -453,6 +453,42 @@
       min-height: 85px;
     }
 
+    /* Campo de contraseña con botón de mostrar/ocultar */
+    .campo-password {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .campo-password input {
+      padding-right: 2.6rem;
+    }
+
+    .campo-password input::-ms-reveal,
+    .campo-password input::-ms-clear {
+      display: none;
+    }
+
+    .btn-ver-pass {
+      position: absolute;
+      right: 0.45rem;
+      background: transparent;
+      border: none;
+      color: var(--texto-suave);
+      cursor: pointer;
+      padding: 0.3rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .btn-ver-pass:hover {
+      color: var(--primario);
+      background: var(--fondo);
+    }
+
     .checkbox-linea {
       display: flex;
       align-items: center;
@@ -657,7 +693,10 @@
       <form id="form-evidencia" class="form-cuerpo" onsubmit="enviarEvidencia(event)">
         <div class="campo">
           <label for="f-password">Contraseña de administrador</label>
-          <input type="password" id="f-password" required placeholder="Ingresa tu clave secreta">
+          <div class="campo-password">
+            <input type="password" id="f-password" required placeholder="Ingresa tu clave secreta">
+            <button type="button" class="btn-ver-pass" onclick="alternarPassword('f-password', this)" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña"></button>
+          </div>
         </div>
 
         <div class="campo">
@@ -729,7 +768,10 @@
 
         <div class="campo">
           <label for="e-password">Contraseña de administrador</label>
-          <input type="password" id="e-password" required placeholder="Ingresa tu clave secreta">
+          <div class="campo-password">
+            <input type="password" id="e-password" required placeholder="Ingresa tu clave secreta">
+            <button type="button" class="btn-ver-pass" onclick="alternarPassword('e-password', this)" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña"></button>
+          </div>
         </div>
 
         <label class="checkbox-linea">
@@ -758,7 +800,10 @@
       <form id="form-perfil" class="form-cuerpo" onsubmit="guardarPerfil(event)">
         <div class="campo">
           <label for="p-password">Contraseña de administrador</label>
-          <input type="password" id="p-password" required placeholder="Ingresa tu clave secreta">
+          <div class="campo-password">
+            <input type="password" id="p-password" required placeholder="Ingresa tu clave secreta">
+            <button type="button" class="btn-ver-pass" onclick="alternarPassword('p-password', this)" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña"></button>
+          </div>
         </div>
 
         <div class="campo">
@@ -807,10 +852,34 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-7MimFDt55GHEyj491sfH7vzg-GwmKs3S4IAem18NTLt0DmJjKPo8jruIn2x7mp07/exec";
 
+    const ICONO_OJO = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const ICONO_OJO_TACHADO = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
     let evidenciasCargadas = [];
     let filtroActual = "todos";
     let modoCarga = "archivo";
     let evidenciaAEliminar = null;
+
+    function alternarPassword(inputId, boton) {
+      const input = document.getElementById(inputId);
+      const mostrar = input.type === "password";
+      input.type = mostrar ? "text" : "password";
+      boton.innerHTML = mostrar ? ICONO_OJO_TACHADO : ICONO_OJO;
+      boton.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+    }
+
+    function reiniciarCamposPassword() {
+      ["f-password", "e-password", "p-password"].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.type = "password";
+        const boton = input.parentElement.querySelector(".btn-ver-pass");
+        if (boton) {
+          boton.innerHTML = ICONO_OJO;
+          boton.setAttribute("aria-label", "Mostrar contraseña");
+        }
+      });
+    }
 
     function procesarEnlaceDrive(url) {
       if (!url || url.trim() === "") return null;
@@ -996,11 +1065,13 @@
 
     function abrirModalSubida() {
       ocultarMensaje("mensaje-form");
+      reiniciarCamposPassword();
       document.getElementById("modal-subida").classList.add("abierto");
       document.body.style.overflow = "hidden";
     }
 
     function cerrarModalSubida() {
+      reiniciarCamposPassword();
       document.getElementById("modal-subida").classList.remove("abierto");
       document.body.style.overflow = "";
     }
@@ -1010,6 +1081,7 @@
       document.getElementById("eliminar-nombre").textContent = item.titulo;
       document.getElementById("form-eliminar").reset();
       document.getElementById("e-borrar-drive").checked = true;
+      reiniciarCamposPassword();
       ocultarMensaje("mensaje-eliminar");
       document.getElementById("modal-eliminar").classList.add("abierto");
       document.body.style.overflow = "hidden";
@@ -1018,12 +1090,14 @@
 
     function cerrarModalEliminar() {
       evidenciaAEliminar = null;
+      reiniciarCamposPassword();
       document.getElementById("modal-eliminar").classList.remove("abierto");
       document.body.style.overflow = "";
     }
 
     function abrirModalPerfil() {
       ocultarMensaje("mensaje-perfil");
+      reiniciarCamposPassword();
       document.getElementById("p-password").value = "";
       document.getElementById("p-texto").value = document.getElementById("perfil-texto").textContent.trim();
       document.getElementById("p-carrera").value = document.getElementById("perfil-carrera").textContent.trim();
@@ -1035,6 +1109,7 @@
     }
 
     function cerrarModalPerfil() {
+      reiniciarCamposPassword();
       document.getElementById("modal-perfil").classList.remove("abierto");
       document.body.style.overflow = "";
     }
@@ -1247,6 +1322,7 @@
       }
     });
 
+    reiniciarCamposPassword();
     cargarEvidencias();
   </script>
 

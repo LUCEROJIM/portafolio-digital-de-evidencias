@@ -225,6 +225,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 1.1rem;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       transition: transform 0.2s, box-shadow 0.2s;
     }
@@ -270,14 +271,13 @@
 
     .tarjeta h3 {
       font-size: 1.1rem;
-      margin-bottom: 0.5rem;
       color: var(--primario);
     }
 
     .tarjeta p {
       font-size: 0.92rem;
       color: var(--texto-suave);
-      margin-bottom: 1.2rem;
+      margin-top: 0.5rem;
     }
 
     .acciones {
@@ -740,8 +740,8 @@
         </div>
 
         <div class="campo">
-          <label for="f-descripcion">Descripción o reflexión breve</label>
-          <textarea id="f-descripcion" required placeholder="Objetivo de la tarea y aprendizajes obtenidos..."></textarea>
+          <label for="f-descripcion">Descripción o reflexión breve (opcional)</label>
+          <textarea id="f-descripcion" placeholder="Opcional: objetivo de la tarea o aprendizajes obtenidos..."></textarea>
         </div>
 
         <div class="campo">
@@ -1061,10 +1061,13 @@
         const titulo = document.createElement("h3");
         titulo.textContent = item.titulo;
 
-        const desc = document.createElement("p");
-        desc.textContent = item.descripcion;
+        cuerpo.append(cabecera, titulo);
 
-        cuerpo.append(cabecera, titulo, desc);
+        if (item.descripcion && item.descripcion.trim() !== "") {
+          const desc = document.createElement("p");
+          desc.textContent = item.descripcion;
+          cuerpo.append(desc);
+        }
 
         const acciones = document.createElement("div");
         acciones.className = "acciones";

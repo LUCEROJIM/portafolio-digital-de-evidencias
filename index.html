@@ -98,6 +98,30 @@
       color: var(--acento);
     }
 
+    .nav-acciones {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-editar-nav {
+      background: var(--fondo);
+      color: var(--primario);
+      border: 1px solid var(--borde);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-editar-nav:hover {
+      background: #e2e8f0;
+    }
+
     .btn-subir-nav {
       background: var(--acento);
       color: #ffffff;
@@ -139,6 +163,10 @@
       border-radius: 12px;
       padding: 1.75rem;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .perfil p {
+      white-space: pre-line;
     }
 
     .datos-academicos {
@@ -422,7 +450,7 @@
 
     .campo textarea {
       resize: vertical;
-      min-height: 75px;
+      min-height: 85px;
     }
 
     .checkbox-linea {
@@ -575,7 +603,10 @@
         <li><a href="#inicio">Presentación</a></li>
         <li><a href="#evidencias">Evidencias</a></li>
       </ul>
-      <button class="btn-subir-nav" onclick="abrirModalSubida()">+ Subir evidencia</button>
+      <div class="nav-acciones">
+        <button class="btn-editar-nav" onclick="abrirModalPerfil()">Editar presentación</button>
+        <button class="btn-subir-nav" onclick="abrirModalSubida()">+ Subir evidencia</button>
+      </div>
     </div>
   </nav>
 
@@ -583,13 +614,11 @@
     <section id="inicio">
       <h2>Presentación</h2>
       <div class="perfil">
-        <p>
-          Bienvenido a mi portafolio digital de evidencias. En este espacio recopilo las tareas, investigaciones y productos integradores realizados desde el primer semestre, organizados de forma cronológica para documentar mi progreso académico.
-        </p>
+        <p id="perfil-texto">Bienvenido a mi portafolio digital de evidencias. En este espacio recopilo las tareas, investigaciones y productos integradores realizados desde el primer semestre, organizados de forma cronológica para documentar mi progreso académico.</p>
         <div class="datos-academicos">
-          <span class="dato"><strong>Carrera:</strong> Nombre de tu licenciatura</span>
-          <span class="dato"><strong>Semestre actual:</strong> 1.º Semestre</span>
-          <span class="dato"><strong>Institución:</strong> Nombre de tu universidad</span>
+          <span class="dato"><strong>Carrera:</strong> <span id="perfil-carrera">Nombre de tu licenciatura</span></span>
+          <span class="dato"><strong>Semestre actual:</strong> <span id="perfil-semestre">1.º Semestre</span></span>
+          <span class="dato"><strong>Institución:</strong> <span id="perfil-institucion">Nombre de tu universidad</span></span>
         </div>
       </div>
     </section>
@@ -718,14 +747,64 @@
     </div>
   </div>
 
+  <!-- Modal 4: Formulario para editar información de presentación -->
+  <div id="modal-perfil" class="modal-fondo" onclick="cerrarModalPerfil()">
+    <div class="modal-contenido modal-subida" onclick="event.stopPropagation()">
+      <div class="modal-barra">
+        <span class="modal-titulo">Editar presentación</span>
+        <button class="modal-cerrar" onclick="cerrarModalPerfil()" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="form-perfil" class="form-cuerpo" onsubmit="guardarPerfil(event)">
+        <div class="campo">
+          <label for="p-password">Contraseña de administrador</label>
+          <input type="password" id="p-password" required placeholder="Ingresa tu clave secreta">
+        </div>
+
+        <div class="campo">
+          <label for="p-texto">Texto de presentación</label>
+          <textarea id="p-texto" required placeholder="Escribe tu mensaje de bienvenida..."></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="p-carrera">Carrera</label>
+          <input type="text" id="p-carrera" required placeholder="Ej. Licenciatura en Administración">
+        </div>
+
+        <div class="campo">
+          <label for="p-semestre">Semestre actual</label>
+          <input type="text" id="p-semestre" list="lista-semestres" required placeholder="Ej. 1.º Semestre">
+          <datalist id="lista-semestres">
+            <option value="1.º Semestre"></option>
+            <option value="2.º Semestre"></option>
+            <option value="3.º Semestre"></option>
+            <option value="4.º Semestre"></option>
+            <option value="5.º Semestre"></option>
+            <option value="6.º Semestre"></option>
+            <option value="7.º Semestre"></option>
+            <option value="8.º Semestre"></option>
+            <option value="9.º Semestre"></option>
+            <option value="Egresada"></option>
+          </datalist>
+        </div>
+
+        <div class="campo">
+          <label for="p-institucion">Institución</label>
+          <input type="text" id="p-institucion" required placeholder="Nombre de tu universidad">
+        </div>
+
+        <div id="mensaje-perfil" class="mensaje-form"></div>
+
+        <button type="submit" id="btn-guardar-perfil" class="btn-guardar">Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <p>Portafolio Digital de Evidencias · Lucero Jiménez Hernández</p>
   </footer>
 
   <script>
-    // =========================================================================
-    // PEGA AQUÍ TU MISMA URL DE GOOGLE APPS SCRIPT (termina en /exec)
-    // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-7MimFDt55GHEyj491sfH7vzg-GwmKs3S4IAem18NTLt0DmJjKPo8jruIn2x7mp07/exec";
 
     let evidenciasCargadas = [];
@@ -741,10 +820,8 @@
       const id = match[1];
       const esArchivoSubido = url.includes("drive.google.com") || url.includes("usp=drivesdk");
 
-      // Visor universal de Google Drive (evita el fallo de Sheets/Docs con archivos de Office)
       const preview = `https://drive.google.com/file/d/${id}/preview`;
 
-      // Descarga el archivo original (.xlsx, .docx, .pdf) o exporta a PDF si es un Doc/Sheet nativo
       let download = `https://drive.google.com/uc?export=download&id=${id}`;
       if (!esArchivoSubido) {
         if (url.includes("docs.google.com/document")) {
@@ -757,6 +834,14 @@
       }
 
       return { preview, download, original: url };
+    }
+
+    function aplicarPerfil(perfil) {
+      if (!perfil) return;
+      if (perfil.texto) document.getElementById("perfil-texto").textContent = perfil.texto;
+      if (perfil.carrera) document.getElementById("perfil-carrera").textContent = perfil.carrera;
+      if (perfil.semestre) document.getElementById("perfil-semestre").textContent = perfil.semestre;
+      if (perfil.institucion) document.getElementById("perfil-institucion").textContent = perfil.institucion;
     }
 
     async function cargarEvidencias() {
@@ -774,6 +859,8 @@
         const datos = await respuesta.json();
 
         if (!datos.ok) throw new Error(datos.error || "No se pudieron cargar las evidencias.");
+
+        if (datos.perfil) aplicarPerfil(datos.perfil);
 
         evidenciasCargadas = datos.evidencias || [];
         renderizarFiltros();
@@ -794,7 +881,6 @@
         }
       });
 
-      // Si se borró la última tarea de un semestre, regresa el filtro a "Todos"
       if (filtroActual !== "todos" && !semestresUnicos.has(filtroActual)) {
         filtroActual = "todos";
       }
@@ -933,6 +1019,23 @@
     function cerrarModalEliminar() {
       evidenciaAEliminar = null;
       document.getElementById("modal-eliminar").classList.remove("abierto");
+      document.body.style.overflow = "";
+    }
+
+    function abrirModalPerfil() {
+      ocultarMensaje("mensaje-perfil");
+      document.getElementById("p-password").value = "";
+      document.getElementById("p-texto").value = document.getElementById("perfil-texto").textContent.trim();
+      document.getElementById("p-carrera").value = document.getElementById("perfil-carrera").textContent.trim();
+      document.getElementById("p-semestre").value = document.getElementById("perfil-semestre").textContent.trim();
+      document.getElementById("p-institucion").value = document.getElementById("perfil-institucion").textContent.trim();
+      document.getElementById("modal-perfil").classList.add("abierto");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => document.getElementById("p-password").focus(), 50);
+    }
+
+    function cerrarModalPerfil() {
+      document.getElementById("modal-perfil").classList.remove("abierto");
       document.body.style.overflow = "";
     }
 
@@ -1094,11 +1197,53 @@
       }
     }
 
+    async function guardarPerfil(evento) {
+      evento.preventDefault();
+      ocultarMensaje("mensaje-perfil");
+
+      const btn = document.getElementById("btn-guardar-perfil");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      try {
+        const respuesta = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            accion: "editarPerfil",
+            password: document.getElementById("p-password").value,
+            texto: document.getElementById("p-texto").value.trim(),
+            carrera: document.getElementById("p-carrera").value.trim(),
+            semestre: document.getElementById("p-semestre").value.trim(),
+            institucion: document.getElementById("p-institucion").value.trim()
+          })
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!resultado.ok) {
+          mostrarMensaje("mensaje-perfil", resultado.error || "No se pudo actualizar la presentación.", "error");
+          return;
+        }
+
+        aplicarPerfil(resultado.perfil);
+        mostrarMensaje("mensaje-perfil", "¡Presentación actualizada!", "exito");
+        setTimeout(() => cerrarModalPerfil(), 800);
+      } catch (err) {
+        mostrarMensaje("mensaje-perfil", "Error de conexión al guardar los cambios.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar cambios";
+      }
+    }
+
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         cerrarModalVisor();
         cerrarModalSubida();
         cerrarModalEliminar();
+        cerrarModalPerfil();
       }
     });
 

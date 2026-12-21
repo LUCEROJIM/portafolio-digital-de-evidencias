@@ -59,6 +59,7 @@
       margin: 0 auto;
       color: #cbd5e1;
       font-size: 1.05rem;
+      white-space: pre-line;
     }
 
     nav {
@@ -423,6 +424,17 @@
       gap: 0.9rem;
     }
 
+    .separador-form {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--texto-suave);
+      border-bottom: 1px solid var(--borde);
+      padding-bottom: 0.25rem;
+      margin-top: 0.35rem;
+    }
+
     .campo {
       display: flex;
       flex-direction: column;
@@ -451,6 +463,10 @@
     .campo textarea {
       resize: vertical;
       min-height: 85px;
+    }
+
+    .campo textarea.textarea-corta {
+      min-height: 62px;
     }
 
     /* Campo de contraseña con botón de mostrar/ocultar */
@@ -628,9 +644,9 @@
 <body>
 
   <header>
-    <span class="etiqueta">Licenciatura · Portafolio Académico</span>
-    <h1>Lucero Jiménez Hernández</h1>
-    <p>Portafolio digital de evidencias, proyectos y actividades desarrolladas a lo largo de la formación universitaria.</p>
+    <span class="etiqueta" id="header-etiqueta">Licenciatura · Portafolio Académico</span>
+    <h1 id="header-nombre">Lucero Jiménez Hernández</h1>
+    <p id="header-subtitulo">Portafolio digital de evidencias, proyectos y actividades desarrolladas a lo largo de la formación universitaria.</p>
   </header>
 
   <nav>
@@ -789,7 +805,7 @@
     </div>
   </div>
 
-  <!-- Modal 4: Formulario para editar información de presentación -->
+  <!-- Modal 4: Formulario para editar encabezado e información de presentación -->
   <div id="modal-perfil" class="modal-fondo" onclick="cerrarModalPerfil()">
     <div class="modal-contenido modal-subida" onclick="event.stopPropagation()">
       <div class="modal-barra">
@@ -805,6 +821,25 @@
             <button type="button" class="btn-ver-pass" onclick="alternarPassword('p-password', this)" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña"></button>
           </div>
         </div>
+
+        <div class="separador-form">Encabezado principal</div>
+
+        <div class="campo">
+          <label for="p-etiqueta">Texto arriba del nombre</label>
+          <input type="text" id="p-etiqueta" required placeholder="Ej. Licenciatura · Portafolio Académico">
+        </div>
+
+        <div class="campo">
+          <label for="p-nombre">Nombre</label>
+          <input type="text" id="p-nombre" required placeholder="Ej. Lucero Jiménez Hernández">
+        </div>
+
+        <div class="campo">
+          <label for="p-subtitulo">Texto debajo del nombre</label>
+          <textarea id="p-subtitulo" class="textarea-corta" required placeholder="Breve descripción de tu portafolio..."></textarea>
+        </div>
+
+        <div class="separador-form">Sección de presentación</div>
 
         <div class="campo">
           <label for="p-texto">Texto de presentación</label>
@@ -846,7 +881,7 @@
   </div>
 
   <footer>
-    <p>Portafolio Digital de Evidencias · Lucero Jiménez Hernández</p>
+    <p>Portafolio Digital de Evidencias · <span id="footer-nombre">Lucero Jiménez Hernández</span></p>
   </footer>
 
   <script>
@@ -907,6 +942,13 @@
 
     function aplicarPerfil(perfil) {
       if (!perfil) return;
+      if (perfil.etiqueta) document.getElementById("header-etiqueta").textContent = perfil.etiqueta;
+      if (perfil.nombre) {
+        document.getElementById("header-nombre").textContent = perfil.nombre;
+        document.getElementById("footer-nombre").textContent = perfil.nombre;
+        document.title = `Portafolio Digital de Evidencias | ${perfil.nombre}`;
+      }
+      if (perfil.subtitulo) document.getElementById("header-subtitulo").textContent = perfil.subtitulo;
       if (perfil.texto) document.getElementById("perfil-texto").textContent = perfil.texto;
       if (perfil.carrera) document.getElementById("perfil-carrera").textContent = perfil.carrera;
       if (perfil.semestre) document.getElementById("perfil-semestre").textContent = perfil.semestre;
@@ -1099,6 +1141,9 @@
       ocultarMensaje("mensaje-perfil");
       reiniciarCamposPassword();
       document.getElementById("p-password").value = "";
+      document.getElementById("p-etiqueta").value = document.getElementById("header-etiqueta").textContent.trim();
+      document.getElementById("p-nombre").value = document.getElementById("header-nombre").textContent.trim();
+      document.getElementById("p-subtitulo").value = document.getElementById("header-subtitulo").textContent.trim();
       document.getElementById("p-texto").value = document.getElementById("perfil-texto").textContent.trim();
       document.getElementById("p-carrera").value = document.getElementById("perfil-carrera").textContent.trim();
       document.getElementById("p-semestre").value = document.getElementById("perfil-semestre").textContent.trim();
@@ -1288,6 +1333,9 @@
           body: JSON.stringify({
             accion: "editarPerfil",
             password: document.getElementById("p-password").value,
+            etiqueta: document.getElementById("p-etiqueta").value.trim(),
+            nombre: document.getElementById("p-nombre").value.trim(),
+            subtitulo: document.getElementById("p-subtitulo").value.trim(),
             texto: document.getElementById("p-texto").value.trim(),
             carrera: document.getElementById("p-carrera").value.trim(),
             semestre: document.getElementById("p-semestre").value.trim(),
